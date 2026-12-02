@@ -495,7 +495,7 @@ public class HttpClientConfiguration
     /**
      * Sets the connection idle timeout unit
      * 
-     * @param connectionTimeToLiveUnit
+     * @param connectionIdleTimeoutUnit
      *            the connection idle timeout unit
      * @since 3.0.5
      */

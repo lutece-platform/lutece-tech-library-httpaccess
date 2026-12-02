@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.util.httpaccess;
 
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.StringUtils;
@@ -99,6 +100,12 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
     /** The Constant PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT */
     private static final String PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT = "httpAccess.connectionIdleTimeout.unit";
 
+    /** Default connection time to live, in minutes */
+    private static final long DEFAULT_CONNECTION_TIME_TO_LIVE = 5;
+
+    /** Default connection idle timeout, in minutes */
+    private static final long DEFAULT_CONNECTION_IDLE_TIMEOUT = 1;
+
     public PropertiesHttpClientConfiguration( )
     {
         this.setProxyHost( AppPropertiesService.getProperty( PROPERTY_PROXY_HOST ) );
@@ -156,27 +163,52 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
         {
             AppLogService.error( "Error during initialisation of Connection Pool Maxt Total Connection Per Host ", e );
         }
-        this.setConnectionIdleTimeout( AppPropertiesService.getPropertyLong( PROPERTY_CONNECTION_IDLE_TIMEOUT, 1 ) );
+        this.setConnectionIdleTimeout( getPropertyLong( PROPERTY_CONNECTION_IDLE_TIMEOUT, DEFAULT_CONNECTION_IDLE_TIMEOUT ) );
         try
         {
             this.setConnectionIdleTimeoutUnit(
-                    TimeUnit.valueOf( AppPropertiesService.getProperty( PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT, "MINUTES" ).trim( ) ) );
+                    TimeUnit.valueOf( AppPropertiesService.getProperty( PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT, "MINUTES" ).trim( )
+                            .toUpperCase( Locale.ROOT ) ) );
         }
         catch( IllegalArgumentException e )
         {
             AppLogService.error( "Error during initialisation of Connection Pool idle timeout unit", e );
             this.setConnectionIdleTimeout( null );
         }
-        this.setConnectionTimeToLive( AppPropertiesService.getPropertyLong( PROPERTY_CONNECTION_TIME_TO_LIVE, 5 ) );
+        this.setConnectionTimeToLive( getPropertyLong( PROPERTY_CONNECTION_TIME_TO_LIVE, DEFAULT_CONNECTION_TIME_TO_LIVE ) );
         try
         {
             this.setConnectionTimeToLiveUnit(
-                    TimeUnit.valueOf( AppPropertiesService.getProperty( PROPERTY_CONNECTION_TIME_TO_LIVE_UNIT, "MINUTES" ).trim( ) ) );
+                    TimeUnit.valueOf( AppPropertiesService.getProperty( PROPERTY_CONNECTION_TIME_TO_LIVE_UNIT, "MINUTES" ).trim( )
+                            .toUpperCase( Locale.ROOT ) ) );
         }
         catch( IllegalArgumentException e )
         {
             AppLogService.error( "Error during initialisation of Connection Pool time to live unit", e );
             this.setConnectionTimeToLive( null );
+        }
+    }
+
+    /**
+     * Reads a long property, falling back to the default value when the value is missing or is not a valid long, so that a misconfiguration
+     * never prevents the service from starting
+     *
+     * @param strProperty
+     *            the property name
+     * @param lDefault
+     *            the default value
+     * @return the property value, or the default value if missing or invalid
+     */
+    private static long getPropertyLong( String strProperty, long lDefault )
+    {
+        try
+        {
+            return AppPropertiesService.getPropertyLong( strProperty, lDefault );
+        }
+        catch( IllegalArgumentException e )
+        {
+            AppLogService.error( "Invalid value for " + strProperty + ", the default value " + lDefault + " is used", e );
+            return lDefault;
         }
     }
 }

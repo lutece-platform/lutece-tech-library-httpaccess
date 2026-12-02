@@ -44,15 +44,15 @@ httpAccess.responsesCodeAuthorized=200,201,202,203,204,205,206,207,210
 # Maximum total number of connections in the pool; optional
 #httpAccess.connectionPoolMaxTotalConnections=
 # Maximum number of connections per host in the pool; optional
-#httpAccess.connectionPoolMaxConnectionsPerHost
+#httpAccess.connectionPoolMaxConnectionsPerHost=
 # Time to live of a connection in the pool; default 5
-#httpAccess.connectionTimeToLive
+#httpAccess.connectionTimeToLive=
 # Unit of the timeToLive parameter as a java TimeUnit constant; default MINUTES
-#httpAccess.connectionTimeToLive.unit
+#httpAccess.connectionTimeToLive.unit=
 # Connection idle timeout; default 1
-#httpAccess.connectionIdleTimeout
+#httpAccess.connectionIdleTimeout=
 # Unit of idleTimeout parameter as a java TimeUnit constant; default MINUTES
-#httpAccess.connectionIdleTimeout.unit
+#httpAccess.connectionIdleTimeout.unit=
 ```
 
 
