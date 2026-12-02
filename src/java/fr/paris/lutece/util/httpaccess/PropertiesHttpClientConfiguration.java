@@ -33,6 +33,9 @@
  */
 package fr.paris.lutece.util.httpaccess;
 
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -88,6 +91,27 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
 
     /** The Constant PROPERTY_CONNECTION_POOL_MAX_TOTAL_CONNECTION_PER_HOST. */
     private static final String PROPERTY_CONNECTION_POOL_MAX_TOTAL_CONNECTION_PER_HOST = "httpAccess.connectionPoolMaxConnectionsPerHost";
+
+    /** The Constant PROPERTY_CONNECTION_TIME_TO_LIVE */
+    private static final String PROPERTY_CONNECTION_TIME_TO_LIVE = "httpAccess.connectionTimeToLive";
+
+    /** The Constant PROPERTY_CONNECTION_TIME_TO_LIVE_UNIT */
+    private static final String PROPERTY_CONNECTION_TIME_TO_LIVE_UNIT = "httpAccess.connectionTimeToLive.unit";
+
+    /** The Constant PROPERTY_CONNECTION_IDLE_TIMEOUT */
+    private static final String PROPERTY_CONNECTION_IDLE_TIMEOUT = "httpAccess.connectionIdleTimeout";
+
+    /** The Constant PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT */
+    private static final String PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT = "httpAccess.connectionIdleTimeout.unit";
+
+    /** Default connection time to live, in minutes */
+    private static final long DEFAULT_CONNECTION_TIME_TO_LIVE = 5;
+
+    /** Default connection idle timeout, in minutes */
+    private static final long DEFAULT_CONNECTION_IDLE_TIMEOUT = 1;
+
+    /** Default unit of the connection time to live and idle timeout */
+    private static final String DEFAULT_TIME_UNIT = "MINUTES";
 
     public PropertiesHttpClientConfiguration( )
     {
@@ -146,5 +170,63 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
         {
         	_logger.error( "Error during initialisation of Connection Pool Maxt Total Connection Per Host ", e );
         }
+        this.setConnectionIdleTimeout( getPropertyLong( PROPERTY_CONNECTION_IDLE_TIMEOUT, DEFAULT_CONNECTION_IDLE_TIMEOUT ) );
+        try
+        {
+            this.setConnectionIdleTimeoutUnit( getPropertyTimeUnit( PROPERTY_CONNECTION_IDLE_TIMEOUT_UNIT ) );
+        }
+        catch( IllegalArgumentException e )
+        {
+            _logger.error( "Error during initialisation of Connection Pool idle timeout unit", e );
+            this.setConnectionIdleTimeout( null );
+        }
+        this.setConnectionTimeToLive( getPropertyLong( PROPERTY_CONNECTION_TIME_TO_LIVE, DEFAULT_CONNECTION_TIME_TO_LIVE ) );
+        try
+        {
+            this.setConnectionTimeToLiveUnit( getPropertyTimeUnit( PROPERTY_CONNECTION_TIME_TO_LIVE_UNIT ) );
+        }
+        catch( IllegalArgumentException e )
+        {
+            _logger.error( "Error during initialisation of Connection Pool time to live unit", e );
+            this.setConnectionTimeToLive( null );
+        }
+    }
+
+    /**
+     * Reads a long property, falling back to the default value when the value is missing or is not a valid long, so that a misconfiguration
+     * never prevents the service from starting
+     *
+     * @param strProperty
+     *            the property name
+     * @param lDefault
+     *            the default value
+     * @return the property value, or the default value if missing or invalid
+     */
+    private static long getPropertyLong( String strProperty, long lDefault )
+    {
+        try
+        {
+            return _config.getOptionalValue( strProperty, Long.class ).orElse( lDefault );
+        }
+        catch( IllegalArgumentException e )
+        {
+            _logger.error( "Invalid value for " + strProperty + ", the default value " + lDefault + " is used", e );
+            return lDefault;
+        }
+    }
+
+    /**
+     * Reads a time unit property, as the name of a {@link TimeUnit} constant in any case
+     *
+     * @param strProperty
+     *            the property name
+     * @return the time unit, {@link TimeUnit#MINUTES} if missing
+     * @throws IllegalArgumentException
+     *             if the value is not the name of a {@link TimeUnit} constant
+     */
+    private static TimeUnit getPropertyTimeUnit( String strProperty )
+    {
+        String strUnit = _config.getOptionalValue( strProperty, String.class ).orElse( DEFAULT_TIME_UNIT );
+        return TimeUnit.valueOf( strUnit.trim( ).toUpperCase( Locale.ROOT ) );
     }
 }
