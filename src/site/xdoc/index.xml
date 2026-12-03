@@ -55,6 +55,11 @@ httpAccess.responsesCodeAuthorized=200,201,202,203,204,205,206,207,210
 #httpAccess.connectionIdleTimeout=
 # Unit of idleTimeout parameter as a java TimeUnit constant; default MINUTES
 #httpAccess.connectionIdleTimeout.unit=</pre>
+<p>Since 4.0.2 every HTTP client of a site takes these pool defaults, even when no property is set: a pooled connection lives at most
+5 minutes (httpAccess.connectionTimeToLive) and is closed after 1 minute of inactivity (httpAccess.connectionIdleTimeout). Set
+the properties to other values to change them. A configuration built in code without
+a unit uses MINUTES. A subclass that installs its own connection manager in getHttpClientBuilder() (TLS context, custom pool) keeps
+it: the pool settings above are then not applied.</p>
 
             </subsection>
         </section>

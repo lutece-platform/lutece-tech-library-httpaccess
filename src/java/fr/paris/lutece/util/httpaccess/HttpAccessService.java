@@ -34,6 +34,8 @@
 package fr.paris.lutece.util.httpaccess;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -52,6 +54,8 @@ import org.apache.hc.core5.util.Timeout;
  */
 public class HttpAccessService implements ResponseStatusValidator
 {
+    private static final Logger LOGGER = LogManager.getLogger( "lutece.application" );
+
     /** The Constant DEFAULT_RESPONSE_CODE_AUTHORIZED. */
     private static final String DEFAULT_RESPONSE_CODE_AUTHORIZED = "200,201,202";
 
@@ -112,6 +116,30 @@ public class HttpAccessService implements ResponseStatusValidator
     }
 
     /**
+     * Tells whether the HTTP client builder returned by {@link #getHttpClientBuilder( )} already has a connection manager, installed by a
+     * subclass (TLS context, custom pool...). The builder offers no getter : its field is read by reflection, and an unreadable field counts as
+     * no connection manager.
+     *
+     * @param clientBuilder
+     *            the HTTP client builder
+     * @return true if a connection manager is already set on the builder
+     */
+    protected boolean hasConnectionManager( HttpClientBuilder clientBuilder )
+    {
+        try
+        {
+            java.lang.reflect.Field field = HttpClientBuilder.class.getDeclaredField( "connManager" );
+            field.setAccessible( true );
+            return field.get( clientBuilder ) != null;
+        }
+        catch( ReflectiveOperationException | RuntimeException e )
+        {
+            LOGGER.debug( "HttpAccessService : the connection manager of the HTTP client builder cannot be read", e );
+            return false;
+        }
+    }
+
+    /**
      * get an HTTP client object using current configuration.
      *
      * @param method
@@ -168,7 +196,15 @@ public class HttpAccessService implements ResponseStatusValidator
             connectionManagerbuilder.setDefaultConnectionConfig( connectionConfigBuilder.build( ) );
         }
 
-        clientBuilder.setConnectionManager( connectionManagerbuilder.build( ) );
+        // a connection manager installed by a subclass through getHttpClientBuilder( ) (TLS, custom pool...) is kept
+        if ( !hasConnectionManager( clientBuilder ) )
+        {
+            clientBuilder.setConnectionManager( connectionManagerbuilder.build( ) );
+        }
+        else
+        {
+            LOGGER.debug( "HttpAccessService : the connection manager of the HTTP client builder is kept, the pool settings are not applied" );
+        }
 
         if ( _httpClientConfiguration.getSocketTimeout( ) != null || _httpClientConfiguration.getConnectionTimeout( ) != null )
         {

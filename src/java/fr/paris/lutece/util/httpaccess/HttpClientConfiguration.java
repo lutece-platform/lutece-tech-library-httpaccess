@@ -438,12 +438,12 @@ public class HttpClientConfiguration
     /**
      * Gets the connection time to live unit
      * 
-     * @return the connection time to live unit
+     * @return the connection time to live unit, {@link TimeUnit#MINUTES} when none is set
      * @since 4.0.2
      */
     public TimeUnit getConnectionTimeToLiveUnit( )
     {
-        return _connectionTimeToLiveUnit;
+        return ( _connectionTimeToLiveUnit != null ) ? _connectionTimeToLiveUnit : TimeUnit.MINUTES;
     }
 
     /**
@@ -484,12 +484,12 @@ public class HttpClientConfiguration
     /**
      * Gets the connection idle timeout unit
      * 
-     * @return the connection idle timeout unit
+     * @return the connection idle timeout unit, {@link TimeUnit#MINUTES} when none is set
      * @since 4.0.2
      */
     public TimeUnit getConnectionIdleTimeoutUnit( )
     {
-        return _connectionIdleTimeoutUnit;
+        return ( _connectionIdleTimeoutUnit != null ) ? _connectionIdleTimeoutUnit : TimeUnit.MINUTES;
     }
 
     /**
