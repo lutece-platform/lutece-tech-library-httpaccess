@@ -35,12 +35,15 @@ package fr.paris.lutece.util.httpaccess;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,6 +109,47 @@ public class HttpAccessTest
         catch( HttpAccessException e )
         {
             assertEquals( e.getCause( ).getClass( ), UnknownHostException.class );
+        }
+    }
+
+    @Test
+    public void testDoGetProxyAuthentication( ) throws IOException, HttpAccessException, InterruptedException
+    {
+        // Proxy requiring Basic authentication : 407 without Proxy-Authorization header, 200 otherwise
+        MockWebServer proxyServer = new MockWebServer( );
+        proxyServer.setDispatcher( new Dispatcher( )
+        {
+            @Override
+            public MockResponse dispatch( RecordedRequest request )
+            {
+                if ( request.getHeader( "Proxy-Authorization" ) == null )
+                {
+                    return new MockResponse( ).setResponseCode( 407 ).addHeader( "Proxy-Authenticate", "Basic realm=\"proxy\"" );
+                }
+                return new MockResponse( ).setResponseCode( 200 ).setBody( "proxied" );
+            }
+        } );
+        proxyServer.start( );
+
+        try
+        {
+            HttpClientConfiguration configuration = new HttpClientConfiguration( );
+            configuration.setProxyHost( proxyServer.getHostName( ) );
+            configuration.setProxyPort( String.valueOf( proxyServer.getPort( ) ) );
+            configuration.setProxyUserName( "proxyuser" );
+            configuration.setProxyPassword( "proxypass" );
+            HttpAccess httpAccess = new HttpAccess( new HttpAccessService( configuration ), new MockResponseStatusValidator( ) );
+
+            assertEquals( "proxied", httpAccess.doGet( "http://target.test/resource" ) );
+
+            assertEquals( 2, proxyServer.getRequestCount( ) );
+            assertNull( proxyServer.takeRequest( ).getHeader( "Proxy-Authorization" ) );
+            String strExpected = "Basic " + Base64.getEncoder( ).encodeToString( "proxyuser:proxypass".getBytes( StandardCharsets.UTF_8 ) );
+            assertEquals( strExpected, proxyServer.takeRequest( ).getHeader( "Proxy-Authorization" ) );
+        }
+        finally
+        {
+            proxyServer.shutdown( );
         }
     }
 
