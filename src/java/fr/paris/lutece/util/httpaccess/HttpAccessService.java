@@ -34,7 +34,10 @@
 package fr.paris.lutece.util.httpaccess;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.DefaultRedirectStrategy;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -120,8 +123,18 @@ public class HttpAccessService implements ResponseStatusValidator
 
         if ( StringUtils.isNotBlank( _httpClientConfiguration.getProxyHost( ) ) )
         {
-            clientBuilder.setRoutePlanner( new ProxyRoutePlanner( _httpClientConfiguration.getProxyHost( ),
-                    Integer.parseInt( _httpClientConfiguration.getProxyPort( ) ), _httpClientConfiguration.getNoProxyFor( ) ) );
+            int nProxyPort = Integer.parseInt( _httpClientConfiguration.getProxyPort( ) );
+            clientBuilder.setRoutePlanner(
+                    new ProxyRoutePlanner( _httpClientConfiguration.getProxyHost( ), nProxyPort, _httpClientConfiguration.getNoProxyFor( ) ) );
+
+            if ( StringUtils.isNotBlank( _httpClientConfiguration.getProxyUserName( ) ) )
+            {
+                BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider( );
+                credentialsProvider.setCredentials( new AuthScope( _httpClientConfiguration.getProxyHost( ), nProxyPort ),
+                        new UsernamePasswordCredentials( _httpClientConfiguration.getProxyUserName( ),
+                                StringUtils.defaultString( _httpClientConfiguration.getProxyPassword( ) ).toCharArray( ) ) );
+                clientBuilder.setDefaultCredentialsProvider( credentialsProvider );
+            }
         }
 
         if ( _httpClientConfiguration.getConnectionPoolMaxConnectionPerHost( ) != null
