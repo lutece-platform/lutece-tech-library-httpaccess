@@ -62,6 +62,9 @@ a unit uses MINUTES. A subclass that installs its own connection manager in getH
 it: the pool settings above are then not applied.</p>
 
             </subsection>
+            <subsection name="Logs">
+                <p>The messages of this library never hold the query of a URL nor the body of a response. The HTTP client it uses (Apache HttpClient, loggers <code>org.apache.hc</code>) writes the whole exchanges at the DEBUG level (headers, bodies, tokens, client secrets, personal data), in <code>org.apache.hc.client5.http.wire</code> and <code>org.apache.hc.client5.http.headers</code>: never set <code>org.apache.hc</code>, nor the root logger, to DEBUG or below in production.</p>
+            </subsection>
         </section>
     </body>
 </document>

@@ -36,6 +36,7 @@ package fr.paris.lutece.util.httpaccess;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
@@ -655,6 +656,53 @@ public class HttpAccessTest
         catch( HttpAccessException e )
         {
             assertFalse( e.getMessage( ), e.getMessage( ).contains( "canary" ) );
+        }
+    }
+
+    /**
+     * An invalid url is quoted without its query, and without the cause that quotes it whole
+     */
+    @Test
+    public void testInvalidUrlIsNotQuotedWhole( ) throws HttpAccessException
+    {
+        try
+        {
+            new HttpAccess( ).doGet( "http://localhost/a?token=canary token" );
+            fail( "Should have failed" );
+        }
+        catch( IllegalArgumentException e )
+        {
+            assertEquals( "HttpAccess - Invalid URL : 'http://localhost/a' : Illegal character in query at index 31", e.getMessage( ) );
+            assertNull( e.getCause( ) );
+        }
+    }
+
+    /**
+     * The address of a refused redirection is not quoted
+     */
+    @Test
+    public void testRefusedRedirectionIsNotQuoted( )
+    {
+        mockWebServer.setDispatcher( new Dispatcher( )
+        {
+            @Override
+            public MockResponse dispatch( RecordedRequest request )
+            {
+                return new MockResponse( ).setResponseCode( 302 ).addHeader( "Location", "/test?token=canary" );
+            }
+        } );
+        try
+        {
+            new HttpAccess( ).doGet( mockWebServer.url( "/test?token=canary" ).toString( ) );
+            fail( "Should have failed" );
+        }
+        catch( HttpAccessException e )
+        {
+            assertTrue( e.getMessage( ), e.getMessage( ).endsWith( "CircularRedirectException" ) );
+            for ( Throwable t = e; t != null; t = t.getCause( ) )
+            {
+                assertFalse( t.toString( ), t.toString( ).contains( "canary" ) );
+            }
         }
     }
 }

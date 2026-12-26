@@ -51,6 +51,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.client5.http.ClientProtocolException;
 import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
@@ -246,7 +247,7 @@ public class HttpAccess
     {
         String strResponseBody = StringUtils.EMPTY;
 
-        HttpUriRequestBase httpGet = new HttpGet( strUrl );
+        HttpUriRequestBase httpGet = new HttpGet( toUri( strUrl ) );
         addSecurityInformations( httpGet, strUrl, authenticator, listElements );
 
         if ( headersRequest != null )
@@ -341,7 +342,7 @@ public class HttpAccess
             Map<String, String> headersRequest, Map<String, String> headersResponse ) throws HttpAccessException
     {
 
-        HttpUriRequestBase httpPost = new HttpPost( strUrl );
+        HttpUriRequestBase httpPost = new HttpPost( toUri( strUrl ) );
 
         return doSendFormEntity( httpPost, strUrl, params, authenticator, listElements, headersRequest, headersResponse );
 
@@ -383,18 +384,18 @@ public class HttpAccess
         {
             case PROPERTY_HTTP_REQUEST_PUT:
 
-                httpRequest = new HttpPut( strUrl );
+                httpRequest = new HttpPut( toUri( strUrl ) );
                 break;
 
             case PROPERTY_HTTP_REQUEST_POST:
-                httpRequest = new HttpPost( strUrl );
+                httpRequest = new HttpPost( toUri( strUrl ) );
                 break;
 
             case PROPERTY_HTTP_REQUEST_DELETE:
-                httpRequest = new HttpDelete( strUrl );
+                httpRequest = new HttpDelete( toUri( strUrl ) );
                 break;
             default:
-                httpRequest = new HttpPost( strUrl );
+                httpRequest = new HttpPost( toUri( strUrl ) );
                 break;
         }
 
@@ -602,7 +603,7 @@ public class HttpAccess
     {
 
         String strResponseBody = StringUtils.EMPTY;
-        HttpUriRequestBase httpPost = new HttpPost( strUrl );
+        HttpUriRequestBase httpPost = new HttpPost( toUri( strUrl ) );
 
         List<NameValuePair> nvps = new ArrayList<>( );
 
@@ -718,7 +719,7 @@ public class HttpAccess
             List<String> listElements, Map<String, String> headersRequest, Map<String, String> headersResponse ) throws HttpAccessException
     {
         String strResponseBody = StringUtils.EMPTY;
-        HttpUriRequestBase httpPost = new HttpPost( strUrl );
+        HttpUriRequestBase httpPost = new HttpPost( toUri( strUrl ) );
 
         if ( headersRequest != null )
         {
@@ -829,7 +830,7 @@ public class HttpAccess
             Map<String, String> headersRequest, Map<String, String> headersResponse ) throws HttpAccessException
     {
 
-        HttpPut httpPut = new HttpPut( strUrl );
+        HttpPut httpPut = new HttpPut( toUri( strUrl ) );
         return doSendFormEntity( httpPut, strUrl, params, authenticator, listElements, headersRequest, headersResponse );
     }
 
@@ -903,7 +904,7 @@ public class HttpAccess
     {
         String strResponseBody = StringUtils.EMPTY;
 
-        HttpUriRequestBase httpDelete = new HttpDelete( strUrl );
+        HttpUriRequestBase httpDelete = new HttpDelete( toUri( strUrl ) );
         addSecurityInformations( httpDelete, strUrl, authenticator, listElements );
 
         if ( headersRequest != null )
@@ -1000,7 +1001,7 @@ public class HttpAccess
      */
     public void downloadFile( String strUrl, OutputStream outputStream ) throws HttpAccessException
     {
-        HttpGet httpGet = new HttpGet( strUrl );
+        HttpGet httpGet = new HttpGet( toUri( strUrl ) );
 
         try
         {
@@ -1059,7 +1060,7 @@ public class HttpAccess
     {
         String strFileName = null;
 
-        HttpGet httpGet = new HttpGet( strUrl );
+        HttpGet httpGet = new HttpGet( toUri( strUrl ) );
 
         try
         {
@@ -1111,7 +1112,7 @@ public class HttpAccess
     public MultipartItem downloadFile( String strUrl ) throws HttpAccessException
     {
         MemoryFileItem fileItem = null;
-        HttpGet httpGet = new HttpGet( strUrl );
+        HttpGet httpGet = new HttpGet( toUri( strUrl ) );
 
         try
         {
@@ -1243,9 +1244,53 @@ public class HttpAccess
      */
     private void throwHttpAccessException( String strUrl, Exception exception ) throws HttpAccessException
     {
-        String strError = "HttpAccess - Error URL : '" + withoutQuery( strUrl ) + "' : " + exception.getMessage( );
+        String strError = "HttpAccess - Error URL : '" + withoutQuery( strUrl ) + "' : ";
+        if ( exception instanceof ClientProtocolException || exception instanceof ProtocolException )
+        {
+            // the message and the cause may quote the address of a redirection, with its query
+            Throwable reason = exception.getCause( ) != null ? exception.getCause( ) : exception;
+            strError += reason.getClass( ).getSimpleName( );
+            _logger.error( strError );
+            throw new HttpAccessException( strError, null );
+        }
+        strError += exception.getMessage( );
         _logger.error( strError, exception );
         throw new HttpAccessException( strError, exception );
+    }
+
+    /**
+     * Reads an url
+     *
+     * @param strUrl
+     *            the str url
+     * @return the URI
+     * @throws IllegalArgumentException
+     *             if the url is not valid : the message does not quote its query
+     */
+    private static URI toUri( String strUrl )
+    {
+        try
+        {
+            return new URI( strUrl );
+        }
+        catch( URISyntaxException e )
+        {
+            throw invalidUrl( strUrl, e );
+        }
+    }
+
+    /**
+     * The failure of an url that is not valid, without the cause : it quotes the whole url
+     *
+     * @param strUrl
+     *            the str url
+     * @param e
+     *            the syntax error
+     * @return the exception to throw
+     */
+    private static IllegalArgumentException invalidUrl( String strUrl, URISyntaxException e )
+    {
+        return new IllegalArgumentException( "HttpAccess - Invalid URL : '" + withoutQuery( strUrl ) + "' : " + e.getReason( ) + " at index " + e.getIndex( ) );
     }
 
     /**
@@ -1288,12 +1333,12 @@ public class HttpAccess
                 // Add to the request URL
                 try
                 {
-                    URI uri = new URIBuilder( new URI( strTargetUrl ) ).addParameters( nvps ).build( );
+                    URI uri = new URIBuilder( toUri( strTargetUrl ) ).addParameters( nvps ).build( );
                     httpRequest.setUri( uri );
                 }
                 catch( URISyntaxException e )
                 {
-                    throw new RuntimeException( e );
+                    throw invalidUrl( strTargetUrl, e );
                 }
 
             }

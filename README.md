@@ -61,6 +61,10 @@ the properties to other values to change them. A configuration built in code wit
 a unit uses MINUTES. A subclass that installs its own connection manager in `getHttpClientBuilder()` (TLS context, custom pool) keeps
 it: the pool settings above are then not applied.
 
+## Logs
+
+The messages of this library never hold the query of a URL nor the body of a response. The HTTP client it uses (Apache HttpClient, loggers `org.apache.hc`) writes the whole exchanges at the DEBUG level (headers, bodies, tokens, client secrets, personal data), in `org.apache.hc.client5.http.wire` and `org.apache.hc.client5.http.headers`: never set `org.apache.hc`, nor the root logger, to DEBUG or below in production.
+
 
 [Maven documentation and reports](https://dev.lutece.paris.fr/plugins/library-httpaccess/)
 

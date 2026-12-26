@@ -62,6 +62,9 @@ connexions dans getHttpClientBuilder() (contexte TLS, pool spécifique) le conse
 alors pas.</p>
 
             </subsection>
+            <subsection name="Journaux">
+                <p>Les messages de cette librairie ne contiennent ni les paramètres d'une URL, ni le corps d'une réponse. Le client HTTP qu'elle utilise (Apache HttpClient, loggers <code>org.apache.hc</code>) écrit les échanges complets au niveau DEBUG (en-têtes, corps, jetons, secrets client, données personnelles), dans <code>org.apache.hc.client5.http.wire</code> et <code>org.apache.hc.client5.http.headers</code> : ne jamais mettre <code>org.apache.hc</code>, ni le logger racine, au niveau DEBUG ou plus détaillé en production.</p>
+            </subsection>
         </section>
     </body>
 </document>
