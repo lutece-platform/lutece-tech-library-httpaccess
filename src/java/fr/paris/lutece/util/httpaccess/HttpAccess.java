@@ -1215,7 +1215,7 @@ public class HttpAccess
         {
             return; // status OK
         }
-        String strError = "HttpAccess - Error executing method " + strMethodName + " at URL : " + stripPassword( strUrl ) + " - return code : "
+        String strError = "HttpAccess - Error executing method " + strMethodName + " at URL : " + withoutQuery( strUrl ) + " - return code : "
                 + nResponseStatus;
         String strResponseBody;
         try
@@ -1243,28 +1243,21 @@ public class HttpAccess
      */
     private void throwHttpAccessException( String strUrl, Exception exception ) throws HttpAccessException
     {
-        String strError = "HttpAccess - Error URL : " + stripPassword( strUrl ) + "' : ";
-        _logger.error( strError + exception.getMessage( ), exception );
-        throw new HttpAccessException( strError + exception.getMessage( ), exception );
+        String strError = "HttpAccess - Error URL : '" + withoutQuery( strUrl ) + "' : " + exception.getMessage( );
+        _logger.error( strError, exception );
+        throw new HttpAccessException( strError, exception );
     }
 
     /**
-     * Hide end of url if the keyword "password" appears in parameters.
+     * Gives an url without its user info, its query and its fragment, which may hold secrets or personal data
      *
      * @param strUrl
      *            the str url
-     * @return the url stripped
+     * @return the url for a message
      */
-    private String stripPassword( String strUrl )
+    private static String withoutQuery( String strUrl )
     {
-        if ( strUrl != null && strUrl.indexOf( "?" ) > 0 && strUrl.toLowerCase( ).indexOf( "password", strUrl.indexOf( "?" ) ) > 0 )
-        {
-            return strUrl.substring( 0, strUrl.toLowerCase( ).indexOf( "password", strUrl.indexOf( "?" ) ) ) + "***";
-        }
-        else
-        {
-            return strUrl;
-        }
+        return strUrl == null ? null : strUrl.replaceFirst( "(?s)[?#].*", "" ).replaceFirst( "^([^/]*//)[^/]*@", "$1" );
     }
 
     /**

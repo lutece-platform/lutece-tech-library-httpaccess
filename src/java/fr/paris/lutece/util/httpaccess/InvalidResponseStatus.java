@@ -34,7 +34,7 @@
 package fr.paris.lutece.util.httpaccess;
 
 /**
- * InvalidResponseStatus
+ * InvalidResponseStatus. The message, which ends in the logs, never holds the body of the response : read it with {@link #getResponseBody()}
  */
 public class InvalidResponseStatus extends HttpAccessException
 {
@@ -57,12 +57,6 @@ public class InvalidResponseStatus extends HttpAccessException
         super( strMessage, nResponseStatus, cause );
         _nResponseStatus = nResponseStatus;
         _strResponseBody = strResponseBody;
-    }
-
-    @Override
-    public String getMessage( )
-    {
-        return super.getMessage( ) + "\nResponse body :\n>>>\n" + _strResponseBody + "\n<<<";
     }
 
     /**

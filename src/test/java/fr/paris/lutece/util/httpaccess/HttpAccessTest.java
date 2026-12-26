@@ -622,4 +622,39 @@ public class HttpAccessTest
 
     }
 
+    /**
+     * The message of a failure ends in the logs : neither the query, nor the user info, nor the body of the response
+     */
+    @Test
+    public void testMessageHoldsNoSecret( )
+    {
+        mockWebServer.setDispatcher( new Dispatcher( )
+        {
+            @Override
+            public MockResponse dispatch( RecordedRequest request )
+            {
+                return new MockResponse( ).setResponseCode( 500 ).setBody( "canary-body" );
+            }
+        } );
+        String strUrl = mockWebServer.url( "/test" ).toString( );
+        try
+        {
+            new HttpAccess( ).doGet( strUrl + "?token=canary-token" );
+            fail( "Should have failed" );
+        }
+        catch( HttpAccessException e )
+        {
+            assertEquals( "HttpAccess - Error executing method GET at URL : " + strUrl + " - return code : 500", e.getMessage( ).replace( "Get", "GET" ) );
+            assertEquals( "canary-body", ( (InvalidResponseStatus) e ).getResponseBody( ) );
+        }
+        try
+        {
+            new HttpAccess( ).doGet( "http://canary-user:canary-password@does-not-exist.invalid/test?token=canary-token" );
+            fail( "Should have failed" );
+        }
+        catch( HttpAccessException e )
+        {
+            assertFalse( e.getMessage( ), e.getMessage( ).contains( "canary" ) );
+        }
+    }
 }
