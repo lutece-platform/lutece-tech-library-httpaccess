@@ -83,7 +83,7 @@ import fr.paris.lutece.util.signrequest.RequestAuthenticator;
  */
 public class HttpAccess
 {
-	private static Logger _logger = LogManager.getLogger( "lutece.application" );
+	private static Logger _logger = LogManager.getLogger( );
 	
     // proxy authentication settings
 
@@ -772,8 +772,8 @@ public class HttpAccess
                     }
                     catch( Exception e )
                     {
-                        String strError = "HttpAccess - Error writing file '" + fileItem.getName( ) + "' : ";
-                        _logger.error( strError + e.getMessage( ), e );
+                        String strError = "HttpAccess - Error writing the file of the parameter '" + paramFileItem.getKey( ) + "' : ";
+                        _logger.debug( strError, e );
                         throw new HttpAccessException( strError + e.getMessage( ), e );
                     }
                 }
@@ -1233,7 +1233,7 @@ public class HttpAccess
     }
 
     /**
-     * Throws a new HttpAccess exception.
+     * Throws a new HttpAccess exception. The caller knows what the failure means, it writes it in the logs: here it is only a detail at the DEBUG level.
      *
      * @param strUrl
      *            The URL concerned by the original exception
@@ -1250,11 +1250,11 @@ public class HttpAccess
             // the message and the cause may quote the address of a redirection, with its query
             Throwable reason = exception.getCause( ) != null ? exception.getCause( ) : exception;
             strError += reason.getClass( ).getSimpleName( );
-            _logger.error( strError );
+            _logger.debug( strError );
             throw new HttpAccessException( strError, null );
         }
         strError += exception.getMessage( );
-        _logger.error( strError, exception );
+        _logger.debug( strError, exception );
         throw new HttpAccessException( strError, exception );
     }
 

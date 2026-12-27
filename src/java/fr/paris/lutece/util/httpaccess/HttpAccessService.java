@@ -54,7 +54,7 @@ import org.apache.hc.core5.util.Timeout;
  */
 public class HttpAccessService implements ResponseStatusValidator
 {
-    private static final Logger LOGGER = LogManager.getLogger( "lutece.application" );
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     /** The Constant DEFAULT_RESPONSE_CODE_AUTHORIZED. */
     private static final String DEFAULT_RESPONSE_CODE_AUTHORIZED = "200,201,202";

@@ -63,6 +63,8 @@ it: the pool settings above are then not applied.
 
 ## Logs
 
+A failed call is thrown as an `HttpAccessException` and written by this library at the DEBUG level only: the caller, which knows what the failure means, writes it in the logs (its operation and its status or cause, not the message of the exception, which holds the address).
+
 The messages of this library never hold the query of a URL nor the body of a response. The HTTP client it uses (Apache HttpClient, loggers `org.apache.hc`) writes the whole exchanges at the DEBUG level (headers, bodies, tokens, client secrets, personal data), in `org.apache.hc.client5.http.wire` and `org.apache.hc.client5.http.headers`: never set `org.apache.hc`, nor the root logger, to DEBUG or below in production.
 
 

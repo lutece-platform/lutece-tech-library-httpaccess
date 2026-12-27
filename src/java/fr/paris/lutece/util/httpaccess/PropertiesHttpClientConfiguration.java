@@ -47,7 +47,7 @@ import org.eclipse.microprofile.config.ConfigProvider;
  */
 public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
 {
-	private static Logger _logger = LogManager.getLogger( "lutece.application" );
+	private static Logger _logger = LogManager.getLogger( );
 	private static Config _config= ConfigProvider.getConfig( );
 	
     /** The Constant PROPERTY_PROXY_HOST. */
