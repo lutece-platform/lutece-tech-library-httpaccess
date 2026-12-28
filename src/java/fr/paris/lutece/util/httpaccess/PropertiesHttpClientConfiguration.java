@@ -157,7 +157,7 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
         }
         catch( NumberFormatException e )
         {
-        	_logger.error( "Error during initialisation of Connection Pool Maxt Total Connection ", e );
+        	_logger.error( "Error during initialisation of Connection Pool Max Total Connection ", e );
         }
         try
         {
@@ -168,7 +168,7 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
         }
         catch( NumberFormatException e )
         {
-        	_logger.error( "Error during initialisation of Connection Pool Maxt Total Connection Per Host ", e );
+        	_logger.error( "Error during initialisation of Connection Pool Max Total Connection Per Host ", e );
         }
         this.setConnectionIdleTimeout( getPropertyLong( PROPERTY_CONNECTION_IDLE_TIMEOUT, DEFAULT_CONNECTION_IDLE_TIMEOUT ) );
         try

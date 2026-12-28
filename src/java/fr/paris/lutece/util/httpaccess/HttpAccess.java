@@ -982,7 +982,7 @@ public class HttpAccess
             }
             catch( IOException e )
             {
-            	_logger.error( "HttpAccess - Error closing stream : " + e.getMessage( ), e );
+            	_logger.debug( "HttpAccess - Error closing stream", e );
                 throw new HttpAccessException( e.getMessage( ), e );
             }
 
@@ -1039,7 +1039,7 @@ public class HttpAccess
             }
             catch( IOException e )
             {
-            	_logger.error( "HttpAccess - Error closing stream : " + e.getMessage( ), e );
+            	_logger.debug( "HttpAccess - Error closing stream", e );
                 throw new HttpAccessException( e.getMessage( ), e );
             }
 
