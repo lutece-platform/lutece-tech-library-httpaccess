@@ -48,6 +48,7 @@ public class PropertiesHttpClientConfigurationTest
 {
     private static final String TTL = "httpAccess.connectionTimeToLive";
     private static final String TTL_UNIT = "httpAccess.connectionTimeToLive.unit";
+    private static final String REQUEST = "httpAccess.connectionRequestTimeout";
     private static final String IDLE = "httpAccess.connectionIdleTimeout";
     private static final String IDLE_UNIT = "httpAccess.connectionIdleTimeout.unit";
 
@@ -56,6 +57,7 @@ public class PropertiesHttpClientConfigurationTest
     {
         System.clearProperty( TTL );
         System.clearProperty( TTL_UNIT );
+        System.clearProperty( REQUEST );
         System.clearProperty( IDLE );
         System.clearProperty( IDLE_UNIT );
     }
@@ -92,6 +94,16 @@ public class PropertiesHttpClientConfigurationTest
         PropertiesHttpClientConfiguration configuration = new PropertiesHttpClientConfiguration( );
         assertEquals( Long.valueOf( 5 ), configuration.getConnectionTimeToLive( ) );
         assertEquals( Long.valueOf( 1 ), configuration.getConnectionIdleTimeout( ) );
+    }
+
+    @Test
+    public void testConnectionRequestTimeout( )
+    {
+        assertNull( new PropertiesHttpClientConfiguration( ).getConnectionRequestTimeout( ) );
+        System.setProperty( REQUEST, "1000" );
+        assertEquals( Integer.valueOf( 1000 ), new PropertiesHttpClientConfiguration( ).getConnectionRequestTimeout( ) );
+        System.setProperty( REQUEST, "1s" );
+        assertNull( new PropertiesHttpClientConfiguration( ).getConnectionRequestTimeout( ) );
     }
 
     @Test

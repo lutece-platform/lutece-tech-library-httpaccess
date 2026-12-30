@@ -77,11 +77,17 @@ public class HttpClientConfiguration
     /** The _str connection timeout. */
     private Integer _nConnectionTimeout;
 
+    /** The longest wait for a free connection of the pool */
+    private Integer _nConnectionRequestTimeout;
+
     /** The _str connection pool max total connection. */
     private Integer _nConnectionPoolMaxTotalConnection;
 
     /** The _str connection pool max connection per host. */
     private Integer _nConnectionPoolMaxConnectionPerHost;
+
+    /** The inactivity after which a connection of the pool is checked before it is used, in milliseconds */
+    private Long _nConnectionValidateAfterInactivity;
 
     /** The connection time to live in the pool */
     private Long _nConnectionTimeToLive;
@@ -345,6 +351,48 @@ public class HttpClientConfiguration
     public void setConnectionTimeout( Integer nConnectionTimeout )
     {
         this._nConnectionTimeout = nConnectionTimeout;
+    }
+
+    /**
+     * Gets the longest wait for a free connection of the pool.
+     *
+     * @return the wait in milliseconds, or null to keep the one of the HTTP client (3 minutes)
+     */
+    public Integer getConnectionRequestTimeout( )
+    {
+        return _nConnectionRequestTimeout;
+    }
+
+    /**
+     * Sets the longest wait for a free connection of the pool.
+     *
+     * @param nConnectionRequestTimeout
+     *            the wait in milliseconds, or null to keep the one of the HTTP client (3 minutes)
+     */
+    public void setConnectionRequestTimeout( Integer nConnectionRequestTimeout )
+    {
+        this._nConnectionRequestTimeout = nConnectionRequestTimeout;
+    }
+
+    /**
+     * Gets the inactivity after which a connection of the pool is checked before it is used: a connection closed by the server is replaced.
+     *
+     * @return the inactivity in milliseconds, or null to keep the one of the HTTP client (2 seconds)
+     */
+    public Long getConnectionValidateAfterInactivity( )
+    {
+        return _nConnectionValidateAfterInactivity;
+    }
+
+    /**
+     * Sets the inactivity after which a connection of the pool is checked before it is used: a connection closed by the server is replaced.
+     *
+     * @param nConnectionValidateAfterInactivity
+     *            the inactivity in milliseconds, 0 to check the connection before each use, or null to keep the one of the HTTP client (2 seconds)
+     */
+    public void setConnectionValidateAfterInactivity( Long nConnectionValidateAfterInactivity )
+    {
+        this._nConnectionValidateAfterInactivity = nConnectionValidateAfterInactivity;
     }
 
     /**

@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.util.httpaccess;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -179,7 +181,8 @@ public class HttpAccessService implements ResponseStatusValidator
             connectionManagerbuilder.setMaxConnTotal( _httpClientConfiguration.getConnectionPoolMaxTotalConnection( ) );
         }
 
-        if ( _httpClientConfiguration.getConnectionTimeToLive( ) != null || _httpClientConfiguration.getConnectionIdleTimeout( ) != null )
+        if ( _httpClientConfiguration.getConnectionTimeToLive( ) != null || _httpClientConfiguration.getConnectionIdleTimeout( ) != null
+                || _httpClientConfiguration.getConnectionValidateAfterInactivity( ) != null )
         {
             Builder connectionConfigBuilder = ConnectionConfig.custom( );
 
@@ -192,6 +195,10 @@ public class HttpAccessService implements ResponseStatusValidator
             {
                 connectionConfigBuilder.setIdleTimeout( _httpClientConfiguration.getConnectionIdleTimeout( ),
                         _httpClientConfiguration.getConnectionIdleTimeoutUnit( ) );
+            }
+            if ( _httpClientConfiguration.getConnectionValidateAfterInactivity( ) != null )
+            {
+                connectionConfigBuilder.setValidateAfterInactivity( _httpClientConfiguration.getConnectionValidateAfterInactivity( ), TimeUnit.MILLISECONDS );
             }
             connectionManagerbuilder.setDefaultConnectionConfig( connectionConfigBuilder.build( ) );
         }
@@ -206,7 +213,8 @@ public class HttpAccessService implements ResponseStatusValidator
             LOGGER.debug( "HttpAccessService : the connection manager of the HTTP client builder is kept, the pool settings are not applied" );
         }
 
-        if ( _httpClientConfiguration.getSocketTimeout( ) != null || _httpClientConfiguration.getConnectionTimeout( ) != null )
+        if ( _httpClientConfiguration.getSocketTimeout( ) != null || _httpClientConfiguration.getConnectionTimeout( ) != null
+                || _httpClientConfiguration.getConnectionRequestTimeout( ) != null )
         {
             RequestConfig.Builder requestConfiguilder = RequestConfig.custom( );
             if ( _httpClientConfiguration.getConnectionTimeout( ) != null )
@@ -220,6 +228,10 @@ public class HttpAccessService implements ResponseStatusValidator
 
                 requestConfiguilder.setResponseTimeout( Timeout.ofMilliseconds( _httpClientConfiguration.getSocketTimeout( ) ) );
 
+            }
+            if ( _httpClientConfiguration.getConnectionRequestTimeout( ) != null )
+            {
+                requestConfiguilder.setConnectionRequestTimeout( Timeout.ofMilliseconds( _httpClientConfiguration.getConnectionRequestTimeout( ) ) );
             }
             clientBuilder.setDefaultRequestConfig( requestConfiguilder.build( ) );
             // follow redirect

@@ -86,6 +86,9 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
     /** The Constant PROPERTY_CONNECTION_TIMEOUT. */
     private static final String PROPERTY_CONNECTION_TIMEOUT = "httpAccess.connectionTimeout";
 
+    /** The Constant PROPERTY_CONNECTION_REQUEST_TIMEOUT. */
+    private static final String PROPERTY_CONNECTION_REQUEST_TIMEOUT = "httpAccess.connectionRequestTimeout";
+
     /** The Constant PROPERTY_CONNECTION_POOL_MAX_TOTAL_CONNECTION. */
     private static final String PROPERTY_CONNECTION_POOL_MAX_TOTAL_CONNECTION = "httpAccess.connectionPoolMaxTotalConnections";
 
@@ -147,6 +150,14 @@ public class PropertiesHttpClientConfiguration extends HttpClientConfiguration
         catch( NumberFormatException e )
         {
         	_logger.error( "Error during initialisation of connection timeout ", e );
+        }
+        try
+        {
+            this.setConnectionRequestTimeout( _config.getOptionalValue( PROPERTY_CONNECTION_REQUEST_TIMEOUT, Integer.class ).orElse( null ) );
+        }
+        catch( IllegalArgumentException e )
+        {
+            _logger.error( "Error during initialisation of connection request timeout ", e );
         }
         try
         {
